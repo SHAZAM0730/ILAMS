@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ILAMS - Library Access Portal</title>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<style>
+:root{
+  --navy:#12264A; --navy2:#0B1A33; --gold:#B8893B; --gold-bright:#FFB300; --bg:#F3F5F9; --card:#FFFFFF; --ink:#16213A; --dim:#5F6B82; --line:#DDE3EE;
+  --ok:#0A8F5B; --okbg:#DDF3E8; --warn:#8A3FFC; --warnbg:#F0E6FF; --danger:#D93636; --dangerbg:#FDE8E8; --field:#FFFFFF;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+.sans,input,select,button{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+[hidden]{display:none!important}
+
+/* LOGIN LAYOUT */
+#login{display:grid;grid-template-columns:minmax(380px,460px) 1fr;min-height:100vh}
+.lcol{background:var(--card);display:flex;flex-direction:column;justify-content:center;padding:40px 44px;position:relative;z-index:2;border-right:3px solid var(--gold)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.logo{width:42px;height:42px;border-radius:10px;background:var(--navy2);color:#E6C27A;display:grid;place-items:center;font-weight:700;font-size:20px}
+.brand b{font-size:21px;letter-spacing:.3px;color:var(--navy)}
+.brand small{display:block;font-family:-apple-system,Arial,sans-serif;font-size:11px;letter-spacing:1.5px;color:var(--dim);text-transform:uppercase}
+h2{margin:0 0 4px;font-size:22px;color:var(--ink)}
+.hint{margin:0 0 18px;color:var(--dim);font-size:13px;font-family:-apple-system,Arial,sans-serif}
+.tabs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:18px}
+.tabs button{flex:1;padding:11px 4px;border:0;background:transparent;color:var(--dim);font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.tabs button.on{background:var(--navy2);color:#fff}
+label{display:block;font-size:12px;font-weight:600;color:var(--dim);margin:12px 0 5px;font-family:-apple-system,Arial,sans-serif}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font-size:14px}
+input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
+
+/* PASSWORD EYE TOGGLE */
+.pw-wrap{position:relative;display:flex;align-items:center}
+.pw-wrap input{padding-right:44px}
+.pw-toggle{position:absolute;right:8px;background:transparent;border:0;cursor:pointer;font-size:18px;color:var(--dim);padding:6px;display:grid;place-items:center}
+.pw-toggle:hover{color:var(--navy)}
+
+/* VIBRANT SIGN IN BUTTON */
+.go{width:100%;margin-top:22px;padding:13px;border:0;border-radius:8px;background:linear-gradient(135deg,#FFB300 0%,#E68A00 100%);color:#0B1A33;font-size:15px;font-weight:800;letter-spacing:.8px;cursor:pointer;box-shadow:0 4px 16px rgba(230,138,0,.45);transition:all .25s ease;text-transform:uppercase}
+.go:hover{background:linear-gradient(135deg,#FFC107 0%,#FF9800 100%);box-shadow:0 6px 22px rgba(255,152,0,.6);transform:translateY(-2px)}
+.go:active{transform:translateY(1px)}
+
+.err{color:var(--danger);font-size:12.5px;margin-top:12px;min-height:18px;font-family:sans-serif;line-height:1.4}
+.foot{margin-top:24px;font-size:11.5px;color:var(--dim);font-family:sans-serif;line-height:1.5}
+.art{position:relative;overflow:hidden;background:#F8FAFC;border-left:1px solid var(--line)}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{position:absolute;left:48px;bottom:48px;right:48px;max-width:520px;z-index:3}
+.cap h3{margin:0 0 8px;font-size:32px;line-height:1.2;color:#0F172A;font-weight:800;letter-spacing:-0.5px;text-shadow:0 1px 3px rgba(255,255,255,0.9)}
+.cap p{margin:0;color:#475569;font-size:15px;font-weight:500;font-family:-apple-system,Arial,sans-serif;line-height:1.5;text-shadow:0 1px 3px rgba(255,255,255,0.9)}
+.cap i{display:block;width:52px;height:4px;background:#B8893B;margin-bottom:14px;border-radius:2px}
+
+@media (max-width:820px){
+  #login{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px}
+  .art{position:fixed;inset:0;z-index:0}
+  .cap{display:none}
+  .lcol{position:relative;max-width:420px;width:100%;margin:0 auto;background:color-mix(in srgb,var(--card) 96%,transparent);border:0;border-radius:14px;padding:32px 24px;border-top:3px solid var(--gold);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <div class="lcol">
+    <div class="brand">
+      <div class="logo">I</div>
+      <div><b>ILAMS</b><small>Library Access Portal</small></div>
+    </div>
+    <h2>Sign in</h2>
+    <p class="hint">Select your role to access your dashboard.</p>
+    
+    <!-- 3 Roles: Student, Staff, Librarian -->
+    <div class="tabs sans" id="tabs">
+      <button type="button" data-r="student" class="on">Student</button>
+      <button type="button" data-r="staff">Staff</button>
+      <button type="button" data-r="librarian">Librarian</button>
+    </div>
+    
+    <!-- Class Selector - Starts with empty selection -->
+    <div id="classWrap">
+      <label for="cls">Select Class</label>
+      <select id="cls">
+        <option value="" disabled selected>-- Select Class --</option>
+        <option value="ECE-A">ECE-A</option>
+        <option value="ECE-B">ECE-B</option>
+        <option value="ECE-C">ECE-C</option>
+      </select>
+    </div>
+    
+    <label for="user" id="userLabel">Roll Number</label>
+    <input id="user" placeholder="Roll Number" autocomplete="username">
+    
+    <label for="pw">Password</label>
+    <div class="pw-wrap">
+      <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+      <button type="button" id="togglePw" class="pw-toggle" title="Show or hide password">👁️</button>
+    </div>
+    
+    <button class="go" id="signin" type="button">SIGN IN</button>
+    <div class="err" id="err" role="alert"></div>
+    
+    <div class="foot">
+      Central Library System
+    </div>
+  </div>
+  
+  <div class="art" aria-hidden="true">
+    <svg id="shelves" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="cap">
+      <i></i>
+      <h3>Library Access Portal</h3>
+      <p>Automated verification, schedules, and attendance records.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+// ============================================================================
+// FIREBASE CONFIGURATION
+// ============================================================================
+const FB_URL = "https://checkmate-lib-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+const firebaseConfig = {
+  databaseURL: FB_URL,
+  projectId: "checkmate-lib-default-rtdb"
+};
+
+let db = null;
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+} catch (e) {
+  console.warn("Firebase SDK notice:", e);
+}
+
+const $ = id => document.getElementById(id);
+
+// ============================================================================
+// ROSTER DATA
+// ============================================================================
+let STAFF_MEMBERS = {
+  "D60BFC4D": {
+    "name": "AKSHAI S",
+    "staff_id": "25STF010",
+    "department": "ECE-A",
+    "class_name": "Staff ECE-A",
+    "designation": "Assistant Professor ECE-A",
+    "phone_number": "1010101010",
+    "role": "staff"
+  },
+  "2F4BC748": {
+    "name": "BOOBALAN V",
+    "staff_id": "25STF029",
+    "department": "ECE-B",
+    "class_name": "Staff ECE-B",
+    "designation": "Assistant Professor ECE-B",
+    "phone_number": "2929292929",
+    "role": "staff"
+  },
+  "FFEFD448": {
+    "name": "DINESH L",
+    "staff_id": "25STF053",
+    "department": "ECE-C",
+    "class_name": "Staff ECE-C",
+    "designation": "Assistant Professor ECE-C",
+    "phone_number": "5353535353",
+    "role": "staff"
+  }
+};
+
+let STUDENTS = {
+  "96561269": { "class_name": "ECE-A", "name": "ASHOK R",           "phone_number": "1515151515", "roll_number": "25ECR015" },
+  "B49E66E6": { "class_name": "ECE-A", "name": "ASWIN MG",          "phone_number": "9942335146", "roll_number": "25ECR017" },
+  "34C969E6": { "class_name": "ECE-A", "name": "BALAMANIKANDAN V",  "phone_number": "9791451757", "roll_number": "25ECR020" },
+
+  "44285FE6": { "class_name": "ECE-B", "name": "ASWIN B",           "phone_number": "1616161616", "roll_number": "25ECR016" },
+  "649B6FE6": { "class_name": "ECE-B", "name": "BALAMURUGAN R",     "phone_number": "1919191919", "roll_number": "25ECR019" },
+  "D42B7AE6": { "class_name": "ECE-B", "name": "BALAMURUGAN S",     "phone_number": "2121212121", "roll_number": "25ECR021" },
+  "3F01E548": { "class_name": "ECE-B", "name": "BOOBALAN P",        "phone_number": "2828282828", "roll_number": "25ECR028" },
+
+  "46201469": { "class_name": "ECE-C", "name": "BUVAN PRAKASH G",   "phone_number": "3131313131", "roll_number": "25ECR031" },
+  "0F5FED48": { "class_name": "ECE-C", "name": "DHANAVENKAT NK",    "phone_number": "3838383838", "roll_number": "25ECR038" },
+  "2FBFEB48": { "class_name": "ECE-C", "name": "DHINAKAR PM",       "phone_number": "5050505050", "roll_number": "25ECR050" }
+};
+
+let LIBRARIAN = {
+  "name": "VICTOR DOOM",
+  "email": "librarian@college.edu",
+  "phone": "XXXXXXXXXX"
+};
+
+let role = "student";
+
+// Refresh and clear everything on load & after login or signout
+function resetLoginForm() {
+  $("user").value = "";
+  $("pw").value = "";
+  $("cls").value = "";
+  $("err").textContent = "";
+}
+window.addEventListener("pageshow", resetLoginForm);
+window.addEventListener("DOMContentLoaded", resetLoginForm);
+resetLoginForm();
+
+// Decorative light-themed bookshelf
+(function(){
+  let s='<defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="50%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#EFF6FF"/></linearGradient><linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset="55%" stop-color="#F8FAFC" stop-opacity="0"/><stop offset="82%" stop-color="#F8FAFC" stop-opacity="0.75"/><stop offset="100%" stop-color="#F8FAFC" stop-opacity="0.96"/></linearGradient></defs><rect width="800" height="600" fill="url(#gl)"/>';
+  const cols=["#E2E8F0","#CBD5E1","#94A3B8","#BFDBFE","#BAE6FD","#BBF7D0","#FEF08A","#FED7AA","#E9D5FF","#F1F5F9"];
+  let seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
+  for(let row=0;row<5;row++){
+    const y=60+row*115;let x=20;
+    while(x<780){
+      const w=14+r()*20,h=62+r()*38;
+      s+=`<rect x="${x.toFixed(1)}" y="${(y+100-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${cols[Math.floor(r()*cols.length)]}" stroke="#CBD5E1" stroke-width="0.5" opacity=".75"/>`;
+      x+=w+3;
+    }
+    s+=`<rect x="0" y="${y+100}" width="800" height="8" fill="#CBD5E1" rx="1" opacity=".95"/>`;
+  }
+  s+='<rect width="800" height="600" fill="url(#fog)"/>';
+  $("shelves").innerHTML=s;
+})();
+
+// Password Visibility Toggle
+$("togglePw").onclick = () => {
+  const pwInput = $("pw");
+  if (pwInput.type === "password") {
+    pwInput.type = "text";
+    $("togglePw").textContent = "🔒";
+  } else {
+    pwInput.type = "password";
+    $("togglePw").textContent = "👁️";
+  }
+};
+
+// Role tab selector
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  role = b.dataset.r;
+  [...$("tabs").children].forEach(x => x.classList.toggle("on", x === b));
+  
+  $("classWrap").hidden = (role === "librarian");
+  if (role === "student") {
+    $("userLabel").textContent = "Roll Number";
+    $("user").placeholder = "Roll Number";
+    $("pw").placeholder = "Password";
+  } else if (role === "staff") {
+    $("userLabel").textContent = "Staff ID or Username";
+    $("user").placeholder = "Staff ID or Username";
+    $("pw").placeholder = "Password";
+  } else {
+    $("userLabel").textContent = "Username";
+    $("user").placeholder = "Username";
+    $("pw").placeholder = "Password";
+  }
+  $("err").textContent = "";
+});
+
+// Refresh student/staff roster from Firebase if online
+(async function loadRosters() {
+  try {
+    const sRes = await fetch(FB_URL + "/students.json");
+    if (sRes.ok) {
+      const data = await sRes.json();
+      if (data) STUDENTS = data;
+    }
+    const stfRes = await fetch(FB_URL + "/staff.json");
+    if (stfRes.ok) {
+      const data = await stfRes.json();
+      if (data) STAFF_MEMBERS = data;
+    }
+  } catch(e){}
+})();
+
+// ----------------------------------------------------------------------------
+// LOGIN HANDLER & REDIRECT
+// ----------------------------------------------------------------------------
+$("signin").onclick = () => {
+  const u = $("user").value.trim().toUpperCase();
+  const p = $("pw").value.trim();
+  const c = $("cls").value;
+  $("err").textContent = "";
+
+  if ((role === "student" || role === "staff") && !c) {
+    return $("err").textContent = "Please select your class.";
+  }
+  if (!u) {
+    return $("err").textContent = (role === "student") ? "Please enter your Roll Number." : "Please enter your Username or Staff ID.";
+  }
+  if (!p) {
+    return $("err").textContent = "Please enter your password.";
+  }
+
+  const secLetter = c && c.includes("-") ? c.split("-")[1].toUpperCase() : (c ? c.slice(-1).toUpperCase() : "");
+
+  if (role === "student") {
+    let found = null;
+    for (let uid in STUDENTS) {
+      const s = STUDENTS[uid];
+      if (s.roll_number.toUpperCase() === u || s.name.toUpperCase().includes(u)) {
+        found = s;
+        break;
+      }
+    }
+    if (!found) {
+      return $("err").textContent = `Roll number "${u}" not found in registered students.`;
+    }
+
+    if (found.class_name.toUpperCase() !== c.toUpperCase()) {
+      return $("err").textContent = `Roll number "${found.roll_number}" is in ${found.class_name}, but you selected ${c}. Please select ${found.class_name}.`;
+    }
+
+    const expectedPassword = `${found.roll_number.toUpperCase()}@${secLetter}`;
+    if (p.toUpperCase() !== expectedPassword) {
+      return $("err").textContent = `Invalid password!`;
+    }
+
+    // Auto Delete password immediately
+    $("pw").value = "";
+
+    const session = {
+      name: found.name,
+      role: "student",
+      cls: found.class_name,
+      roll: found.roll_number,
+      phone: found.phone_number
+    };
+    sessionStorage.setItem("ilams_session", JSON.stringify(session));
+    localStorage.setItem("ilams_session", JSON.stringify(session));
+
+    window.location.href = "student.html";
+
+  } else if (role === "staff") {
+    const validStaffPass = (
+      p.toLowerCase() === "staff123" || 
+      p.toLowerCase() === "staff" || 
+      p.toUpperCase() === `STAFF@${secLetter}` ||
+      p.toUpperCase() === `25STF010@A` ||
+      p.toUpperCase() === `25STF029@B` ||
+      p.toUpperCase() === `25STF053@C`
+    );
+
+    if (!validStaffPass) {
+      return $("err").textContent = "Invalid staff password!";
+    }
+
+    let staffName = `Staff ${c}`;
+    let staffId = `STAFF-${secLetter}`;
+    for (let uid in STAFF_MEMBERS) {
+      const sm = STAFF_MEMBERS[uid];
+      if (sm.department === c) {
+        staffName = sm.name;
+        staffId = sm.staff_id;
+        break;
+      }
+    }
+
+    // Auto Delete password immediately
+    $("pw").value = "";
+
+    const session = {
+      name: staffName,
+      role: "staff",
+      cls: c,
+      roll: staffId,
+      phone: ""
+    };
+    sessionStorage.setItem("ilams_session", JSON.stringify(session));
+    localStorage.setItem("ilams_session", JSON.stringify(session));
+
+    window.location.href = "staff.html";
+
+  } else if (role === "librarian") {
+    const validLibrarianPass = (
+      p.toLowerCase() === "librarian123" || 
+      p.toLowerCase() === "admin123" ||
+      p.toLowerCase() === "1234"
+    );
+
+    if (!validLibrarianPass) {
+      return $("err").textContent = "Invalid librarian password!";
+    }
+
+    // Auto Delete password immediately
+    $("pw").value = "";
+
+    const session = {
+      name: LIBRARIAN.name,
+      role: "librarian",
+      cls: "",
+      roll: "LIBRARIAN",
+      phone: LIBRARIAN.phone
+    };
+    sessionStorage.setItem("ilams_session", JSON.stringify(session));
+    localStorage.setItem("ilams_session", JSON.stringify(session));
+
+    window.location.href = "librarian.html";
+  }
+};
+</script>
+</body>
+</html>

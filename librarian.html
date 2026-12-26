@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ILAMS - Librarian Portal</title>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<style>
+:root{
+  --bg:#F8FAFC;
+  --card:#FFFFFF;
+  --ink:#0F172A;
+  --dim:#64748B;
+  --line:#E2E8F0;
+  --navy:#1E3A8A;
+  --navy2:#0F172A;
+  --primary:#1E40AF;
+  --primary-hover:#1D4ED8;
+  --gold:#D97706;
+  --gold-bright:#F59E0B;
+  --ok:#059669;
+  --okbg:#ECFDF5;
+  --warn:#D97706;
+  --warnbg:#FFFBEB;
+  --danger:#DC2626;
+  --dangerbg:#FEF2F2;
+  --field:#FFFFFF;
+  box-sizing:border-box;
+}
+html{height:100%}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100%;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+input,select,button,table,textarea{
+  font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+[hidden]{display:none!important}
+
+/* HEADER - Institutional Formal Navy */
+header{
+  background:#0F172A;
+  color:#FFFFFF;
+  padding:14px 28px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+  border-bottom:1px solid #1E293B;
+  box-shadow:0 1px 3px rgba(0,0,0,0.08);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:38px;
+  height:38px;
+  border-radius:8px;
+  background:#1E293B;
+  border:1px solid #334155;
+  color:#F59E0B;
+  display:grid;
+  place-items:center;
+  font-weight:800;
+  font-size:18px;
+}
+.brand b{font-size:19px;font-weight:700;letter-spacing:0.3px;color:#FFFFFF}
+.brand small{
+  display:block;
+  font-size:11px;
+  letter-spacing:1.2px;
+  color:#94A3B8;
+  text-transform:uppercase;
+  font-weight:600;
+  margin-top:1px;
+}
+.sp{flex:1}
+.who{font-size:13px;text-align:right;color:#E2E8F0}
+.who b{color:#FFFFFF;font-weight:600}
+.role{
+  display:inline-block;
+  background:#FEF3C7;
+  color:#92400E;
+  font-weight:700;
+  font-size:11px;
+  padding:3px 8px;
+  border-radius:4px;
+  margin-left:8px;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+}
+.out{
+  background:#1E293B;
+  border:1px solid #334155;
+  color:#FFFFFF;
+  border-radius:6px;
+  padding:6px 14px;
+  font-size:12.5px;
+  font-weight:600;
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.out:hover{background:#334155;border-color:#475569}
+
+/* TABS */
+.nav-tabs{
+  display:flex;
+  gap:6px;
+  background:#FFFFFF;
+  border-bottom:1px solid #E2E8F0;
+  padding:8px 28px;
+  overflow-x:auto;
+}
+.nav-tab{
+  padding:8px 16px;
+  border:0;
+  background:transparent;
+  color:#64748B;
+  border-radius:6px;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:all .15s ease;
+}
+.nav-tab.active{
+  background:#0F172A;
+  color:#FFFFFF;
+}
+.nav-tab:hover:not(.active){
+  background:#F1F5F9;
+  color:#0F172A;
+}
+
+main{max-width:1200px;margin:0 auto;padding:24px 24px 60px}
+h4{
+  margin:18px 0 14px;
+  font-size:18px;
+  font-weight:700;
+  color:#0F172A;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+/* STAT CARDS - Crisp Formal Layout */
+.stats{
+  display:flex;
+  gap:16px;
+  flex-wrap:wrap;
+  margin:8px 0 22px;
+}
+.stat{
+  background:#FFFFFF;
+  border:1px solid #E2E8F0;
+  border-radius:8px;
+  padding:16px 20px;
+  min-width:160px;
+  flex:1;
+  box-shadow:0 1px 3px rgba(0,0,0,0.04);
+}
+.stat .n{
+  font-size:28px;
+  font-weight:800;
+  color:#0F172A;
+  line-height:1.2;
+}
+.stat .l{
+  font-size:11px;
+  font-weight:700;
+  color:#64748B;
+  letter-spacing:0.6px;
+  text-transform:uppercase;
+  margin-top:6px;
+}
+
+/* SINGLE-ROW CONTROLS BAR */
+.bar{
+  display:flex;
+  gap:10px;
+  margin-bottom:16px;
+  align-items:center;
+  flex-wrap:nowrap;
+  overflow-x:auto;
+  padding-bottom:4px;
+}
+.bar input[type="text"]{
+  flex:1 1 240px;
+  min-width:160px;
+  padding:9px 12px;
+  border:1px solid #CBD5E1;
+  border-radius:6px;
+  background:#FFFFFF;
+  color:#0F172A;
+  font-size:13px;
+  box-shadow:0 1px 2px rgba(0,0,0,0.03);
+}
+.bar input[type="text"]:focus{
+  outline:none;
+  border-color:#2563EB;
+  box-shadow:0 0 0 3px rgba(37,99,235,0.12);
+}
+.bar input[type="date"], input[type="date"]{
+  width:145px;
+  min-width:135px;
+  flex-shrink:0;
+  padding:8.5px 12px;
+  font-size:13px;
+  border:1px solid #CBD5E1;
+  border-radius:6px;
+  background:#FFFFFF;
+  color:#0F172A;
+  font-weight:500;
+  box-shadow:0 1px 2px rgba(0,0,0,0.03);
+}
+.bar select, select{
+  width:135px;
+  min-width:120px;
+  flex-shrink:0;
+  padding:8.5px 12px;
+  border:1px solid #CBD5E1;
+  border-radius:6px;
+  background:#FFFFFF;
+  color:#0F172A;
+  font-size:13px;
+  cursor:pointer;
+}
+.bar .btn-action{
+  padding:8.5px 14px;
+  font-size:12.5px;
+  flex-shrink:0;
+  white-space:nowrap;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor:pointer;
+  opacity:0.65;
+  transform:scale(1.1);
+}
+
+/* FORMAL BUTTONS */
+.btn-action{
+  background:#FFFFFF;
+  color:#1E293B;
+  border:1px solid #CBD5E1;
+  border-radius:6px;
+  font-weight:600;
+  cursor:pointer;
+  transition:all .15s ease;
+  box-shadow:0 1px 2px rgba(0,0,0,0.03);
+}
+.btn-action:hover{
+  background:#F8FAFC;
+  border-color:#94A3B8;
+  color:#0F172A;
+}
+.btn-primary, .btn-gold{
+  background:#1E40AF;
+  color:#FFFFFF;
+  border:1px solid #1D4ED8;
+  border-radius:6px;
+  padding:9px 16px;
+  font-weight:600;
+  font-size:13px;
+  cursor:pointer;
+  transition:all .15s ease;
+  white-space:nowrap;
+  box-shadow:0 1px 2px rgba(0,0,0,0.05);
+}
+.btn-primary:hover, .btn-gold:hover{
+  background:#1D4ED8;
+  border-color:#1E40AF;
+}
+
+.live-indicator{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+  font-weight:600;
+  color:#059669;
+  margin-left:8px;
+}
+.live-dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#059669;
+}
+
+/* TABLES */
+.tw{
+  overflow-x:auto;
+  border:1px solid #E2E8F0;
+  border-radius:8px;
+  background:#FFFFFF;
+  box-shadow:0 1px 3px rgba(0,0,0,0.04);
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:680px;
+}
+th,td{
+  padding:12px 14px;
+  text-align:left;
+  font-size:13px;
+  border-bottom:1px solid #E2E8F0;
+}
+th{
+  font-size:11.5px;
+  color:#475569;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  background:#F8FAFC;
+}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:#F8FAFC}
+
+/* TIMETABLE HEAD */
+thead tr.tt-formal-head{
+  background:#1E293B !important;
+  border-bottom:2px solid #0F172A !important;
+}
+thead tr.tt-formal-head th{
+  background:transparent !important;
+  color:#FFFFFF !important;
+  font-weight:700 !important;
+  letter-spacing:0.6px !important;
+  font-size:11.5px !important;
+  padding:12px !important;
+  text-align:center !important;
+  border-right:1px solid rgba(255,255,255,0.08) !important;
+  border-bottom:none !important;
+}
+thead tr.tt-formal-head th:first-child{
+  text-align:left !important;
+  padding-left:16px !important;
+}
+thead tr.tt-formal-head th:last-child{
+  border-right:none !important;
+}
+
+/* BADGES */
+.badge{
+  display:inline-block;
+  padding:3px 8px;
+  border-radius:4px;
+  font-size:11.5px;
+  font-weight:600;
+  letter-spacing:0.2px;
+}
+.badge.Student{background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE}
+.badge.Staff{background:#EEF2FF;color:#4338CA;border:1px solid #C7D2FE}
+.badge.Visitor{background:#FEF3C7;color:#B45309;border:1px solid #FDE68A}
+.badge.Active{background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0}
+.badge.Present{background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0}
+.badge.Absent{background:#FEF2F2;color:#DC2626;border:1px solid #FECACA}
+.badge.Flagged{background:#FFFBEB;color:#D97706;border:1px solid #FDE68A}
+.empty{padding:40px;text-align:center;color:#64748B;font-size:14px}
+
+/* TIMETABLE BADGES */
+.tt-lib{background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;font-weight:700;padding:4px 8px;border-radius:4px;display:inline-block;font-size:12px}
+.tt-cls{color:#64748B;font-size:12px}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,0.45);
+  backdrop-filter:blur(2px);
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.modal-box{
+  background:#FFFFFF;
+  border-radius:10px;
+  width:100%;
+  max-width:520px;
+  padding:26px;
+  box-shadow:0 20px 25px -5px rgba(0,0,0,0.1),0 8px 10px -6px rgba(0,0,0,0.1);
+  border:1px solid #E2E8F0;
+}
+.modal-title{
+  margin:0 0 16px;
+  font-size:18px;
+  font-weight:700;
+  color:#0F172A;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #F1F5F9;
+  padding-bottom:12px;
+}
+.modal-close{
+  background:none;
+  border:0;
+  font-size:22px;
+  color:#64748B;
+  cursor:pointer;
+  padding:2px 6px;
+  border-radius:4px;
+}
+.modal-close:hover{color:#0F172A;background:#F1F5F9}
+label{
+  display:block;
+  margin:12px 0 5px;
+  font-size:11.5px;
+  color:#475569;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+}
+input,select,textarea{
+  width:100%;
+  padding:9px 12px;
+  border:1px solid #CBD5E1;
+  border-radius:6px;
+  font-size:13.5px;
+  background:#FFFFFF;
+  color:#0F172A;
+  box-sizing:border-box;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;
+  border-color:#2563EB;
+  box-shadow:0 0 0 3px rgba(37,99,235,0.12);
+}
+.go{
+  width:100%;
+  margin-top:20px;
+  padding:11px;
+  background:#1E40AF;
+  color:#FFFFFF;
+  border:1px solid #1D4ED8;
+  border-radius:6px;
+  font-weight:700;
+  font-size:13.5px;
+  cursor:pointer;
+  letter-spacing:0.5px;
+  transition:all .15s ease;
+}
+.go:hover{
+  background:#1D4ED8;
+}
+
+/* TOAST ALERT */
+#toastBox{
+  position:fixed;
+  bottom:24px;
+  right:24px;
+  background:#0F172A;
+  color:#FFFFFF;
+  border-left:4px solid #2563EB;
+  padding:14px 20px;
+  border-radius:6px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.15);
+  display:none;
+  z-index:999;
+  font-size:13px;
+  font-weight:600;
+  animation:slideUp .3s ease;
+}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">I</div>
+    <div><b>ILAMS</b><small>Central Library Portal</small></div>
+  </div>
+  <div class="sp"></div>
+  <div class="who">
+    <span id="uname" style="font-weight:700"></span>
+    <span class="role">LIBRARIAN</span>
+    <div id="uinfo" style="color:#9FB1D3;font-size:11.5px;margin-top:2px">Central Library Administration</div>
+  </div>
+  <button class="out" id="logout" type="button">Sign out</button>
+</header>
+
+<div class="nav-tabs sans" id="navTabs">
+  <button class="nav-tab active" data-view="entries" id="tabEntries">Library Entry Records</button>
+  <button class="nav-tab" data-view="visitors" id="tabVisitors">General Visitor Registry</button>
+  <button class="nav-tab" data-view="cards" id="tabCards">Registered Cards Database</button>
+  <button class="nav-tab" data-view="timetable" id="tabTimetable">College Timetable</button>
+</div>
+
+<main>
+  <!-- SECTION 1: LIBRARY ENTRY RECORDS -->
+  <!-- EXACT COLUMNS: S.No, Date, Name, Class, Time that's it -->
+  <div id="viewEntries">
+    <h4>
+      <span>Library Entry Records <span class="live-indicator"><span class="live-dot"></span> Live Realtime</span></span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-primary" id="btnRegisterVisitor" type="button">+ Assign Visitor RFID Card</button>
+        <button class="btn-action" id="btnCsv" type="button">&#11015; Export Entry Log CSV</button>
+        <button class="btn-action" id="btnDeleteToday" type="button" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA">&#128465; Delete Today Entries</button>
+      </div>
+    </h4>
+
+    <div class="stats">
+      <div class="stat"><div class="n" id="sTotal" style="color:#0F172A">0</div><div class="l">TOTAL PERSONS ENTERED</div></div>
+      <div class="stat"><div class="n" id="sStudents" style="color:#2563EB">0</div><div class="l">STUDENTS ENTERED</div></div>
+      <div class="stat"><div class="n" id="sStaff" style="color:#4F46E5">0</div><div class="l">STAFF ENTERED</div></div>
+      <div class="stat"><div class="n" id="sVisitors" style="color:#D97706">0</div><div class="l">VISITORS ENTERED</div></div>
+    </div>
+
+    <!-- Single Row Controls Bar: Search, Date, All Dates, Category, Refresh -->
+    <div class="bar">
+      <input type="text" id="q" placeholder="Search by name, roll no or staff ID...">
+      <input type="date" id="dateFilter" title="Select date to view older records">
+      <button class="btn-action" id="btnClearDate" type="button">All Dates</button>
+      <select id="classFilter">
+        <option value="">All Categories</option>
+        <option value="ECE-A">ECE-A Students</option>
+        <option value="ECE-B">ECE-B Students</option>
+        <option value="ECE-C">ECE-C Students</option>
+        <option value="Staff">Faculty Staff</option>
+        <option value="Visitor">Guest Visitors</option>
+      </select>
+      <button class="btn-action" id="rf" type="button">↻ Refresh</button>
+    </div>
+
+    <div class="tw" id="tbl"></div>
+  </div>
+
+  <!-- SECTION 2: REGISTERED CARDS DATABASE -->
+  <div id="viewCards" hidden>
+    <h4>
+      <span>Active Registered Cards Database</span>
+      <span style="font-size:13px;color:var(--dim);font-weight:normal">3 Staff - 11 Students - 1 General Pass</span>
+    </h4>
+    <div class="tw" id="cardsTable" style="margin-top:14px"></div>
+  </div>
+
+  <!-- SECTION 3: COLLEGE TIMETABLE -->
+  <div id="viewTimetable" hidden>
+    <h4>
+      <span>College Timetable Schedule - Library Hours</span>
+    </h4>
+    <div class="bar" style="margin-top:12px">
+      <label style="margin:0;align-self:center;font-weight:600;font-size:13px;color:var(--dim)">Department: </label>
+      <select id="ttClassSelect" style="max-width:240px">
+        <option value="ECE-A">ECE-A Schedule</option>
+        <option value="ECE-B">ECE-B Schedule</option>
+        <option value="ECE-C">ECE-C Schedule</option>
+      </select>
+    </div>
+    <div class="tw" id="timetableGrid" style="padding:16px;margin-top:12px"></div>
+  </div>
+
+  <!-- SECTION 4: GENERAL VISITOR REGISTRY -->
+  <div id="viewVisitors" hidden>
+    <h4>
+      <span>General Visitor Registry - Guest Records</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-primary" id="btnNewVisitorFromRegistry" type="button">+ Assign Visitor RFID Card</button>
+        <button class="btn-action" id="btnVisitorCsv" type="button">&#11015; Export Visitors CSV</button>
+      </div>
+    </h4>
+
+    <div class="bar">
+      <input type="text" id="visitorSearch" placeholder="Search visitors by name, occupation, phone or address...">
+      <input type="date" id="visitorDateFilter" title="Filter by date">
+      <button class="btn-action" id="btnClearVisitorDate" type="button">All Dates</button>
+      <button class="btn-action" id="rfVisitors" type="button">&#8635; Refresh</button>
+    </div>
+
+    <div class="tw" id="visitorsTable" style="margin-top:14px"></div>
+  </div>
+</main>
+
+<!-- TOAST ALERT -->
+<div id="toastBox"></div>
+
+<!-- MODAL: GENERAL VISITOR REGISTRATION & ENTRY -->
+<div class="modal-overlay" id="visitorModal" hidden>
+  <div class="modal-box" style="max-width:540px">
+    <div class="modal-title">
+      <b style="color:var(--navy)">Assign Visitor RFID Card</b>
+      <button class="modal-close" id="closeVisitorModal" type="button">&times;</button>
+    </div>
+    
+    <div style="background:var(--field);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:12.5px;color:var(--dim);line-height:1.5">
+      Assign guest visitor details to an RFID card. Stored details will be assigned to this card. When the visitor physically scans the card at the gate, their entry will be officially recorded on the homepage.
+    </div>
+
+    <div>
+      <label for="visCardUid">Assign Visitor RFID Card</label>
+      <select id="visCardUid" required style="font-weight:700">
+        <option value="162D9A69">162D9A69 - Visitor Card 1</option>
+        <option value="CEBD7406">CEBD7406 - Visitor Card 2</option>
+      </select>
+
+      <label for="visName">Visitor Full Name</label>
+      <input type="text" id="visName" placeholder="ENTER VISITOR FULL NAME IN CAPS" style="text-transform:uppercase" required>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <label for="visOccupation">Occupation</label>
+          <input type="text" id="visOccupation" placeholder="PROFESSOR, RESEARCHER, ENGINEER, STUDENT" style="text-transform:uppercase" required>
+        </div>
+        <div>
+          <label for="visPhone">Phone Number</label>
+          <input type="tel" id="visPhone" placeholder="10 DIGIT MOBILE NUMBER" maxlength="10" required>
+        </div>
+      </div>
+
+      <label for="visAddress">Address - City and State</label>
+      <textarea id="visAddress" placeholder="ENTER FULL ADDRESS" rows="2" style="text-transform:uppercase;resize:vertical" required></textarea>
+
+      <label for="visPurpose">Purpose of Visit</label>
+      <input type="text" id="visPurpose" placeholder="e.g. BOOK READING, RESEARCH, REFERENCE, CAMPUS TOUR" style="text-transform:uppercase">
+
+      <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;padding:10px 14px;margin-top:14px;font-size:12px;color:#065F46;display:flex;justify-content:space-between;align-items:center">
+        <span><b>Assignment Date:</b> Today Date</span>
+        <span id="visCurrentTimePreview" style="font-weight:700"></span>
+      </div>
+
+      <button class="go" id="btnSaveVisitor" type="button">ASSIGN DETAILS TO RFID CARD</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// 1. SESSION VERIFICATION & LOGOUT REFRESH
+// ============================================================================
+let session = null;
+try {
+  const raw = sessionStorage.getItem("ilams_session") || localStorage.getItem("ilams_session");
+  if (raw) session = JSON.parse(raw);
+} catch(e){}
+
+if (!session || session.role !== "librarian") {
+  session = { name: "VICTOR DOOM", role: "librarian", cls: "", roll: "LIBRARIAN", phone: "9791451757" };
+  try {
+    sessionStorage.setItem("ilams_session", JSON.stringify(session));
+  } catch(e){}
+}
+
+const $ = id => document.getElementById(id);
+
+if ($("uname")) $("uname").textContent = session.name;
+
+$("logout").onclick = () => {
+  sessionStorage.removeItem("ilams_session");
+  localStorage.removeItem("ilams_session");
+  window.location.href = "login.html";
+};
+
+// ============================================================================
+// 2. HARDWARE ROSTER: 3 STAFF + 11 STUDENTS + 1 GENERAL PASS
+// ============================================================================
+let STAFF_MEMBERS = {
+  "D60BFC4D": {
+    "name": "AKSHAI S",
+    "staff_id": "25STF010",
+    "department": "ECE-A",
+    "class_name": "Staff ECE-A",
+    "designation": "Assistant Professor ECE-A",
+    "phone_number": "1010101010",
+    "role": "staff"
+  },
+  "2F4BC748": {
+    "name": "BOOBALAN V",
+    "staff_id": "25STF029",
+    "department": "ECE-B",
+    "class_name": "Staff ECE-B",
+    "designation": "Assistant Professor ECE-B",
+    "phone_number": "2929292929",
+    "role": "staff"
+  },
+  "FFEFD448": {
+    "name": "DINESH L",
+    "staff_id": "25STF053",
+    "department": "ECE-C",
+    "class_name": "Staff ECE-C",
+    "designation": "Assistant Professor ECE-C",
+    "phone_number": "5353535353",
+    "role": "staff"
+  }
+};
+
+let STUDENTS = {
+  "96561269": { "class_name": "ECE-A", "name": "ASHOK R",           "phone_number": "1515151515", "roll_number": "25ECR015" },
+  "B49E66E6": { "class_name": "ECE-A", "name": "ASWIN MG",          "phone_number": "9942335146", "roll_number": "25ECR017" },
+  "34C969E6": { "class_name": "ECE-A", "name": "BALAMANIKANDAN V",  "phone_number": "9791451757", "roll_number": "25ECR020" },
+
+  "44285FE6": { "class_name": "ECE-B", "name": "ASWIN B",           "phone_number": "1616161616", "roll_number": "25ECR016" },
+  "649B6FE6": { "class_name": "ECE-B", "name": "BALAMURUGAN R",     "phone_number": "1919191919", "roll_number": "25ECR019" },
+  "D42B7AE6": { "class_name": "ECE-B", "name": "BALAMURUGAN S",     "phone_number": "2121212121", "roll_number": "25ECR021" },
+  "3F01E548": { "class_name": "ECE-B", "name": "BOOBALAN P",        "phone_number": "2828282828", "roll_number": "25ECR028" },
+
+  "46201469": { "class_name": "ECE-C", "name": "BUVAN PRAKASH G",   "phone_number": "3131313131", "roll_number": "25ECR031" },
+  "0F5FED48": { "class_name": "ECE-C", "name": "DHANAVENKAT NK",    "phone_number": "3838383838", "roll_number": "25ECR038" },
+  "2FBFEB48": { "class_name": "ECE-C", "name": "DHINAKAR PM",       "phone_number": "5050505050", "roll_number": "25ECR050" }
+};
+
+const VISITOR_CARD_UIDS = ["162D9A69", "CEBD7406"];
+
+let allTimetables = {};
+
+const PERIOD_SLOTS = [
+  "08:45-10:59",
+  "11:00-11:59",
+  "12:00-12:59",
+  "13:00-13:59",
+  "14:00-14:59",
+  "15:00-16:15"
+];
+
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+// ============================================================================
+// 3. FIREBASE REALTIME SETUP
+// ============================================================================
+const FB_URL = "https://checkmate-lib-default-rtdb.asia-southeast1.firebasedatabase.app";
+let db = null;
+try {
+  firebase.initializeApp({
+    databaseURL: FB_URL,
+    projectId: "checkmate-lib-default-rtdb"
+  });
+  db = firebase.database();
+} catch(e){
+  console.warn("Firebase SDK notice:", e);
+}
+
+let logs = [];
+let visitorsList = [];
+let occupancyState = {};
+
+function formatDurationFromMinutes(mins) {
+  if (mins == null || isNaN(mins) || mins <= 0) return "-";
+  const totalSeconds = Math.round(mins * 60);
+  const h = Math.floor(totalSeconds / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  const s = totalSeconds % 60;
+  if (h > 0) {
+    return `${h} hr ${m} min`;
+  }
+  if (m > 0 && s > 0) {
+    return `${m} min ${s}s`;
+  }
+  if (m > 0) {
+    return `${m} min`;
+  }
+  return `${s}s`;
+}
+
+function computeSessionDuration(entries, exits, isInside, recordedMinutes) {
+  let totalSec = 0;
+  const numPairs = Math.min(entries.length, exits.length);
+  for (let i = 0; i < numPairs; i++) {
+    const eParts = (entries[i] || "").split(":");
+    const xParts = (exits[i] || "").split(":");
+    if (eParts.length >= 2 && xParts.length >= 2) {
+      const eSec = parseInt(eParts[0], 10) * 3600 + parseInt(eParts[1], 10) * 60 + (parseInt(eParts[2], 10) || 0);
+      const xSec = parseInt(xParts[0], 10) * 3600 + parseInt(xParts[1], 10) * 60 + (parseInt(xParts[2], 10) || 0);
+      if (xSec >= eSec) {
+        totalSec += (xSec - eSec);
+      }
+    }
+  }
+
+  if (isInside && entries.length > 0) {
+    const lastEntry = entries[entries.length - 1];
+    const eParts = (lastEntry || "").split(":");
+    if (eParts.length >= 2) {
+      const now = new Date();
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const eSec = parseInt(eParts[0], 10) * 3600 + parseInt(eParts[1], 10) * 60 + (parseInt(eParts[2], 10) || 0);
+      if (nowSec >= eSec) {
+        const curStaySec = nowSec - eSec;
+        const durStr = formatDurationFromMinutes((totalSec + curStaySec) / 60);
+        return {
+          text: durStr !== "-" ? `Inside - ${durStr}` : "Inside",
+          isInside: true
+        };
+      }
+    }
+    return { text: "Inside", isInside: true };
+  }
+
+  if (totalSec > 0) {
+    return { text: formatDurationFromMinutes(totalSec / 60), isInside: false };
+  }
+
+  if (recordedMinutes && recordedMinutes > 0) {
+    return { text: formatDurationFromMinutes(recordedMinutes), isInside: false };
+  }
+
+  return { text: "-", isInside: false };
+}
+
+function resolveVisitorDetails(cardUid, fallbackName, fallbackOcc) {
+  const cleanUid = (cardUid || "").replace(/\s+/g, '').toUpperCase();
+  // 1. Search in visitorsList (newest registered visitor for this card UID)
+  if (visitorsList && visitorsList.length) {
+    const match = visitorsList.find(v => (v.card_uid || "").replace(/\s+/g, '').toUpperCase() === cleanUid);
+    if (match && match.name && match.name !== "General Visitor" && match.name !== "Visitor") {
+      return {
+        name: match.name,
+        occupation: match.occupation || fallbackOcc || "Visitor"
+      };
+    }
+  }
+  // 2. Search in live occupancy state
+  if (occupancyState && cleanUid && occupancyState[cleanUid]) {
+    const occ = occupancyState[cleanUid];
+    const n = occ.visitor_name || occ.name;
+    if (n && n !== "General Visitor" && n !== "Visitor") {
+      return {
+        name: n,
+        occupation: occ.occupation || fallbackOcc || "Visitor"
+      };
+    }
+  }
+  // 3. Fallback if fallbackName is specific
+  if (fallbackName && fallbackName !== "General Visitor" && fallbackName !== "Visitor") {
+    return {
+      name: fallbackName,
+      occupation: fallbackOcc || "Visitor"
+    };
+  }
+  return {
+    name: "General Visitor",
+    occupation: fallbackOcc || "Visitor"
+  };
+}
+
+function showToast(msg) {
+  const t = $("toastBox");
+  t.textContent = msg;
+  t.style.display = "block";
+  setTimeout(() => { t.style.display = "none"; }, 3200);
+}
+
+function openVisitorModal() {
+  $("visName").value = "";
+  $("visOccupation").value = "";
+  $("visPhone").value = "";
+  $("visAddress").value = "";
+  $("visPurpose").value = "";
+  
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const dateStr = now.toLocaleDateString();
+  $("visCurrentTimePreview").textContent = `${dateStr} ${timeStr}`;
+  
+  $("visitorModal").hidden = false;
+  $("visName").focus();
+}
+
+window.openVisitorModalForCard = function(cardUid) {
+  openVisitorModal();
+  if ($("visCardUid")) {
+    $("visCardUid").value = cardUid;
+  }
+};
+
+async function initFirebase() {
+  $("tbl").innerHTML = '<div class="empty">Loading library entry records…</div>';
+
+  try {
+    const sRes = await fetch(FB_URL + "/students.json");
+    if (sRes.ok) {
+      const sData = await sRes.json();
+      if (sData) STUDENTS = sData;
+    }
+    const stfRes = await fetch(FB_URL + "/staff.json");
+    if (stfRes.ok) {
+      const stfData = await stfRes.json();
+      if (stfData) STAFF_MEMBERS = stfData;
+    }
+    const tRes = await fetch(FB_URL + "/timetable.json");
+    if (tRes.ok) {
+      const tData = await tRes.json();
+      if (tData) allTimetables = tData;
+    }
+  } catch(e){}
+
+  renderCardsTable();
+  renderTimetable();
+
+  if (db) {
+    db.ref("attendance_logs").on("value", snapshot => {
+      const data = snapshot.val();
+      logs = data ? Object.keys(data).map(k => ({ id: k, ...data[k] })) : [];
+      logs.sort((a,b) => (b.time || "").localeCompare(a.time || ""));
+      renderEntries();
+    }, () => fetchLogsREST());
+
+    db.ref("visitors").on("value", snapshot => {
+      const data = snapshot.val();
+      visitorsList = data ? Object.keys(data).map(k => ({ id: k, ...data[k] })) : [];
+      visitorsList.sort((a,b) => (b.time || "").localeCompare(a.time || ""));
+      renderVisitorsTable();
+      renderCardsTable();
+      renderEntries();
+    });
+
+    db.ref("occupancy").on("value", snapshot => {
+      const data = snapshot.val();
+      occupancyState = data || {};
+      renderCardsTable();
+      renderEntries();
+    });
+
+    db.ref("timetable").on("value", snapshot => {
+      const data = snapshot.val();
+      if (data) allTimetables = data;
+      renderTimetable();
+    });
+  } else {
+    fetchLogsREST();
+  }
+}
+
+async function fetchLogsREST() {
+  try {
+    const res = await fetch(FB_URL + "/attendance_logs.json");
+    const data = await res.json();
+    logs = data ? Object.keys(data).map(k => ({ id: k, ...data[k] })) : [];
+    logs.sort((a,b) => (b.time || "").localeCompare(a.time || ""));
+  } catch(e){}
+  try {
+    const vRes = await fetch(FB_URL + "/visitors.json");
+    const vData = await vRes.json();
+    visitorsList = vData ? Object.keys(vData).map(k => ({ id: k, ...vData[k] })) : [];
+    visitorsList.sort((a,b) => (b.time || "").localeCompare(a.time || ""));
+  } catch(e){}
+  try {
+    const oRes = await fetch(FB_URL + "/occupancy.json");
+    const oData = await oRes.json();
+    occupancyState = oData || {};
+  } catch(e){}
+  renderCardsTable();
+  renderEntries();
+  renderVisitorsTable();
+}
+
+// ============================================================================
+// 4. RENDER LIBRARIAN TABLE: S.No, Date, Name, Class, Time that's it
+// ============================================================================
+const esc = s => String(s == null ? "-" : s).replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+function getTodayDateStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+let currentSessionMap = new Map();
+
+function computeSessionDwellMinutes(entries, exits) {
+  let totalSec = 0;
+  const numPairs = Math.max(entries ? entries.length : 0, exits ? exits.length : 0);
+  for (let i = 0; i < numPairs; i++) {
+    const inT = entries && entries[i];
+    const outT = exits && exits[i];
+    if (!inT || !outT || outT === "-" || outT === "Inside Library" || outT === "Still Inside") continue;
+
+    const inClean = inT.includes(" ") ? inT.split(" ")[1] : inT;
+    const outClean = outT.includes(" ") ? outT.split(" ")[1] : outT;
+
+    const inParts = inClean.split(":").map(Number);
+    const outParts = outClean.split(":").map(Number);
+    if (inParts.length < 2 || outParts.length < 2) continue;
+
+    const inSec = inParts[0] * 3600 + inParts[1] * 60 + (inParts[2] || 0);
+    const outSec = outParts[0] * 3600 + outParts[1] * 60 + (outParts[2] || 0);
+
+    if (outSec > inSec) {
+      totalSec += (outSec - inSec);
+    }
+  }
+  return Math.round((totalSec / 60) * 10) / 10;
+}
+
+function getSessionSortKey(s) {
+  let maxTime = s.latestTime || "";
+  const allTimes = [
+    ...(s.rawTaps || []),
+    ...(s.entries || []),
+    ...(s.exits || [])
+  ];
+  allTimes.forEach(t => {
+    if (!t || t === "-" || t === "Still Inside" || t === "Inside Library") return;
+    let clean = String(t).trim();
+    if (clean.includes(" ")) clean = clean.split(" ")[1];
+    else if (clean.includes("T")) clean = clean.split("T")[1];
+    if (clean > maxTime) maxTime = clean;
+  });
+  if (!maxTime && s.slot) {
+    const m = String(s.slot).match(/\d{2}:\d{2}/);
+    if (m) maxTime = m[0] + ":00";
+  }
+  let d = (s.date && s.date !== "-") ? s.date : "0000-00-00";
+  if (d.includes("-") && d.split("-")[0].length === 2) {
+    const parts = d.split("-");
+    d = `${parts[2]}-${parts[1]}-${parts[0]}`;
+  }
+  return `${d} ${maxTime || "00:00:00"}`;
+}
+
+function renderEntries() {
+  let base = logs.filter(l => {
+    if (l.action === "ABSENT" || (l.attendance === "Absent" && !l.tapped && !l.entry && !l.entry_time)) return false;
+    return (l.entry === true || l.tapped === true || l.action === "ENTRY" || l.action === "EXIT" || (l.entry_time && l.entry_time !== "-") || (l.time && l.attendance !== "Absent"));
+  });
+
+  // Calendar Date Filter
+  const selDate = $("dateFilter").value;
+  if (selDate) {
+    base = base.filter(l => (l.date === selDate) || (l.time && l.time.startsWith(selDate)));
+  }
+
+  // Auto-resolve class_name if missing from log
+  base.forEach(l => {
+    if (!l.class_name && l.roll_number && typeof STUDENTS === "object") {
+      for (let uid in STUDENTS) {
+        if (STUDENTS[uid].roll_number && STUDENTS[uid].roll_number.toUpperCase() === l.roll_number.toUpperCase()) {
+          l.class_name = STUDENTS[uid].class_name;
+          break;
+        }
+      }
+    }
+  });
+
+  // Department / Category Filter
+  const cf = $("classFilter").value;
+  if (cf) {
+    if (cf === "Staff") {
+      base = base.filter(l => (l.class_name && l.class_name.includes("Staff")) || (l.user_type === "Staff"));
+    } else if (cf === "Visitor") {
+      base = base.filter(l => (l.class_name === "Visitor") || (l.roll_number === "VISITOR"));
+    } else {
+      base = base.filter(l => (l.class_name || "").includes(cf));
+    }
+  }
+
+  const q = $("q").value.toUpperCase();
+  const filtered = base.filter(l => {
+    return (!q || 
+      (l.name || "").toUpperCase().includes(q) || 
+      (l.roll_number || "").toUpperCase().includes(q) || 
+      (l.class_name || "").toUpperCase().includes(q)
+    );
+  });
+
+  // Group by (Date + Person + Period) so each person appears EXACTLY ONCE per period
+  const sessionMap = new Map();
+
+  // Sort logs chronologically by time to preserve exact physical tap order
+  const sortedLogs = [...filtered].sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+
+  sortedLogs.forEach(l => {
+    let logDate = l.date || "";
+    let logTime = l.time || "";
+    if (logTime.includes(" ")) {
+      const parts = logTime.split(" ");
+      if (!logDate) logDate = parts[0];
+      logTime = parts.slice(1).join(" ");
+    } else if (logTime.includes("T")) {
+      const parts = logTime.split("T");
+      if (!logDate) logDate = parts[0];
+      logTime = parts[1];
+    }
+    if (!logDate) logDate = "-";
+    if (!logTime) logTime = "-";
+
+    const slotKey = (l.slot || "General Entry").trim();
+    const cleanCardUid = (l.card_uid || "").replace(/\s+/g, '').toUpperCase();
+
+    // Unite general visitor records for the date so physical card tap pairs with visitor entry
+    const isVisitor = (l.class_name === "Visitor") || (l.roll_number === "VISITOR") || (cleanCardUid === "CEBD7406") || (cleanCardUid === "162D9A69") || (l.user_type === "Visitor") || (slotKey === "General Visitor Pass");
+    const isStaff = (l.class_name && l.class_name.includes("Staff")) || (l.user_type === "Staff");
+    let personKey = "";
+    if (isVisitor) {
+      personKey = cleanCardUid ? `VISITOR_${cleanCardUid}` : `VISITOR_${(l.name || "CARD").toUpperCase()}`;
+    } else if (l.roll_number && l.roll_number !== "VISITOR") {
+      personKey = l.roll_number.toUpperCase();
+    } else {
+      personKey = (l.name || "UNKNOWN").toUpperCase();
+    }
+
+    const groupKey = `${logDate}_${personKey}_${slotKey}`;
+
+    if (!sessionMap.has(groupKey)) {
+      sessionMap.set(groupKey, {
+        groupKey: groupKey,
+        date: logDate || "-",
+        name: l.name || "Visitor",
+        class_name: l.class_name || (isVisitor ? "Visitor" : "-"),
+        slot: slotKey,
+        isVisitor: isVisitor,
+        isStaff: isStaff,
+        card_uid: cleanCardUid || "",
+        entries: [],
+        exits: [],
+        rawTaps: [],
+        rawLogIds: [],
+        time_spent_min: 0,
+        status: ""
+      });
+    }
+
+    const sess = sessionMap.get(groupKey);
+    if (cleanCardUid && !sess.card_uid) sess.card_uid = cleanCardUid;
+    if (l.id && !sess.rawLogIds.includes(l.id)) {
+      sess.rawLogIds.push(l.id);
+    }
+
+    if (isStaff) sess.isStaff = true;
+    if (l.time_spent_min != null && l.time_spent_min !== "") {
+      const m = Number(l.time_spent_min) || 0;
+      if (m > sess.time_spent_min) sess.time_spent_min = m;
+    }
+    const curStat = (l.status || l.attendance || "").trim();
+    if (curStat === "Present") sess.status = "Present";
+    else if (curStat === "Flagged" && sess.status !== "Present") sess.status = "Flagged";
+    else if (!sess.status) sess.status = curStat;
+
+    // Respect the logged name from actual physical card scan or visitor registry
+    if (isVisitor) {
+      const vLookup = resolveVisitorDetails(sess.card_uid || cleanCardUid, sess.name, sess.class_name);
+      if (vLookup && vLookup.name && vLookup.name !== "General Visitor" && vLookup.name !== "Visitor") {
+        sess.name = vLookup.name;
+        sess.class_name = vLookup.occupation || "Visitor";
+      } else if (l.name && (!sess.name || sess.name === "General Visitor")) {
+        sess.name = l.name;
+      }
+    } else {
+      if (l.name && (!sess.name || sess.name === "General Visitor")) {
+        sess.name = l.name;
+      }
+      if (l.class_name && (!sess.class_name || sess.class_name === "-" || sess.class_name === "Visitor")) {
+        sess.class_name = l.class_name;
+      }
+    }
+
+    // Merge entries array or comma-separated string (repeated taps in 1 hour)
+    if (Array.isArray(l.entries)) {
+      l.entries.forEach(t => {
+        let cleanT = t.includes(" ") ? t.split(" ")[1] : t;
+        if (cleanT && cleanT !== "-" && !sess.entries.includes(cleanT)) sess.entries.push(cleanT);
+      });
+    } else if (l.entry_time && l.entry_time.includes(",")) {
+      l.entry_time.split(",").forEach(t => {
+        let cleanT = t.trim().includes(" ") ? t.trim().split(" ")[1] : t.trim();
+        if (cleanT && cleanT !== "-" && !sess.entries.includes(cleanT)) sess.entries.push(cleanT);
+      });
+    } else if (l.entry_time) {
+      let ent = l.entry_time;
+      if (ent.includes(" ")) ent = ent.split(" ")[1];
+      if (ent && ent !== "-" && !sess.entries.includes(ent)) sess.entries.push(ent);
+    }
+
+    // Merge exits array or comma-separated string (repeated taps in 1 hour)
+    if (Array.isArray(l.exits)) {
+      l.exits.forEach(t => {
+        let cleanT = t.includes(" ") ? t.split(" ")[1] : t;
+        if (cleanT && cleanT !== "-" && cleanT !== "Inside Library" && !sess.exits.includes(cleanT)) sess.exits.push(cleanT);
+      });
+    } else if (l.exit_time && l.exit_time.includes(",")) {
+      l.exit_time.split(",").forEach(t => {
+        let cleanT = t.trim().includes(" ") ? t.trim().split(" ")[1] : t.trim();
+        if (cleanT && cleanT !== "-" && cleanT !== "Inside Library" && !sess.exits.includes(cleanT)) sess.exits.push(cleanT);
+      });
+    } else if (l.exit_time) {
+      let ext = l.exit_time;
+      if (ext.includes(" ")) ext = ext.split(" ")[1];
+      if (ext && ext !== "-" && ext !== "Inside Library" && !sess.exits.includes(ext)) sess.exits.push(ext);
+    }
+
+    // Collect raw physical tap timestamp if not marked as absent
+    if (logTime && logTime !== "-" && l.action !== "ABSENT") {
+      if (!sess.rawTaps.includes(logTime)) {
+        sess.rawTaps.push(logTime);
+      }
+    }
+  });
+
+  // Post-process sessions: if entries or exits are empty, pair raw taps chronologically
+  var csvRows = Array.from(sessionMap.values()).sort((a, b) => {
+    const keyA = getSessionSortKey(a);
+    const keyB = getSessionSortKey(b);
+    const cmp = keyB.localeCompare(keyA);
+    if (cmp !== 0) return cmp;
+    return (a.name || "").localeCompare(b.name || "");
+  });
+  csvRows.forEach(sess => {
+    sess.rawTaps.sort();
+    if (sess.entries.length === 0 && sess.rawTaps.length > 0) {
+      sess.rawTaps.forEach((t, idx) => {
+        if (idx % 2 === 0) {
+          if (!sess.entries.includes(t)) sess.entries.push(t);
+        } else {
+          if (!sess.exits.includes(t)) sess.exits.push(t);
+        }
+      });
+    } else if (sess.entries.length > 0 && sess.exits.length === 0 && sess.rawTaps.length > 1) {
+      sess.rawTaps.forEach((t, idx) => {
+        if (idx > 0 && !sess.entries.includes(t) && !sess.exits.includes(t)) {
+          sess.exits.push(t);
+        }
+      });
+    }
+
+    // Resolve visitor details from registry
+    if (sess.isVisitor) {
+      const cardToLookup = sess.card_uid || (sess.groupKey.includes("CEBD7406") ? "CEBD7406" : (sess.groupKey.includes("162D9A69") ? "162D9A69" : ""));
+      const vis = resolveVisitorDetails(cardToLookup, sess.name, sess.class_name);
+      if (vis && vis.name && vis.name !== "General Visitor" && vis.name !== "Visitor") {
+        sess.name = vis.name;
+        sess.class_name = vis.occupation || "Visitor";
+      }
+    }
+  });
+
+  currentSessionMap = sessionMap;
+  const uniqueSessions = Array.from(sessionMap.values()).sort((a, b) => {
+    const keyA = getSessionSortKey(a);
+    const keyB = getSessionSortKey(b);
+    const cmp = keyB.localeCompare(keyA);
+    if (cmp !== 0) return cmp;
+    return (a.name || "").localeCompare(b.name || "");
+  });
+  const todayStr = getTodayDateStr();
+
+  // Calculate Metrics strictly from the actual unique sessions displayed in the table
+  let nStudents = 0, nStaff = 0, nVisitors = 0;
+  uniqueSessions.forEach(sess => {
+    if (sess.isVisitor) {
+      nVisitors++;
+    } else if (sess.isStaff) {
+      nStaff++;
+    } else {
+      nStudents++;
+    }
+  });
+
+  $("sTotal").textContent = uniqueSessions.length;
+  $("sStudents").textContent = nStudents;
+  $("sStaff").textContent = nStaff;
+  $("sVisitors").textContent = nVisitors;
+
+  if (!uniqueSessions.length) {
+    $("tbl").innerHTML = '<div class="empty">No library entry records found for the selected criteria.</div>';
+    return;
+  }
+
+  // Exactly 10 columns: S.No, Date, Name, Role, Class, Period, Entry Time, Exit Time, Library Time, Action
+  $("tbl").innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>S.No</th>
+          <th>Date</th>
+          <th>Name</th>
+          <th>Role</th>
+          <th>Class</th>
+          <th>Period</th>
+          <th>Entry Time</th>
+          <th>Exit Time</th>
+          <th>Library Time</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${uniqueSessions.map((sess, index) => {
+          if (sess.isVisitor) {
+            const cardToLookup = sess.card_uid || (sess.groupKey.includes("CEBD7406") ? "CEBD7406" : (sess.groupKey.includes("162D9A69") ? "162D9A69" : ""));
+            const vis = resolveVisitorDetails(cardToLookup, sess.name, sess.class_name);
+            if (vis && vis.name && vis.name !== "General Visitor" && vis.name !== "Visitor") {
+              sess.name = vis.name;
+              sess.class_name = vis.occupation || "Visitor";
+            }
+          }
+
+          // Format Role: Student, Staff, or Visitor
+          let roleHtml = "-";
+          if (sess.isVisitor) {
+            roleHtml = `<span class="badge Visitor">Visitor</span>`;
+          } else if (sess.isStaff) {
+            roleHtml = `<span class="badge Staff">Staff</span>`;
+          } else {
+            roleHtml = `<span class="badge Student">Student</span>`;
+          }
+
+          // Format Entry Time(s) - all physical entries in 1 hour
+          let entryHtml = "-";
+          if (sess.entries.length === 1) {
+            entryHtml = `<span style="font-weight:600;color:var(--ok)">${esc(sess.entries[0])}</span>`;
+          } else if (sess.entries.length > 1) {
+            entryHtml = `<div style="line-height:1.4">${sess.entries.map(t => `<div style="font-weight:600;color:var(--ok)">${esc(t)}</div>`).join("")}</div>`;
+          }
+
+          // Format Exit Time(s) - ONLY physical exit timestamps, never duration or still inside
+          let exitHtml = "-";
+          if (sess.exits.length === 1) {
+            exitHtml = `<span style="font-weight:600;color:var(--navy)">${esc(sess.exits[0])}</span>`;
+          } else if (sess.exits.length > 1) {
+            exitHtml = `<div style="line-height:1.4">${sess.exits.map(t => `<div style="font-weight:600;color:var(--navy)">${esc(t)}</div>`).join("")}</div>`;
+          }
+
+          // Format Library Time - dedicated dwell duration inside library
+          const isInside = (sess.entries.length > sess.exits.length);
+          const libDuration = computeSessionDuration(sess.entries, sess.exits, isInside, sess.time_spent_min);
+          let libTimeHtml = "-";
+          if (libDuration.isInside) {
+            libTimeHtml = `<span style="font-weight:700;color:#065F46;background:#ECFDF5;padding:3px 8px;border-radius:4px;border:1px solid #A7F3D0">${esc(libDuration.text)}</span>`;
+          } else if (libDuration.text !== "-") {
+            libTimeHtml = `<span style="font-weight:700;color:var(--navy);background:var(--bg);padding:3px 8px;border-radius:4px">${esc(libDuration.text)}</span>`;
+          } else {
+            libTimeHtml = `<span style="color:var(--dim)">-</span>`;
+          }
+
+          const isToday = (sess.date === todayStr);
+          const actionHtml = isToday ?
+            `<button class="btn-action" style="background:#FDE8E8;color:#D93636;border:1px solid #F8B4B4;padding:4px 10px;font-size:11.5px;font-weight:700;border-radius:4px;cursor:pointer" onclick="deleteSessionRecord('${esc(sess.groupKey)}')">&#128465; Delete</button>` :
+            `<span style="color:var(--dim);font-size:11.5px">&#128274; Locked</span>`;
+
+          return `
+            <tr>
+              <td><b>${index + 1}</b></td>
+              <td>${esc(sess.date)}</td>
+              <td><b>${esc(sess.name)}</b></td>
+              <td>${roleHtml}</td>
+              <td>${esc(sess.class_name || "-")}</td>
+              <td><span style="font-weight:700;color:var(--navy)">${esc(sess.slot)}</span></td>
+              <td>${entryHtml}</td>
+              <td>${exitHtml}</td>
+              <td>${libTimeHtml}</td>
+              <td>${actionHtml}</td>
+            </tr>
+          `;
+        }).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+// Delete a single library session record within today
+window.deleteSessionRecord = async function(groupKey) {
+  const sess = currentSessionMap.get(groupKey);
+  if (!sess) return;
+  if (!confirm(`Are you sure you want to delete the library entry record for ${sess.name}?`)) return;
+
+  try {
+    for (const logId of sess.rawLogIds) {
+      if (db) {
+        await db.ref("attendance_logs/" + logId).remove();
+      } else {
+        await fetch(`${FB_URL}/attendance_logs/${logId}.json`, { method: "DELETE" });
+      }
+    }
+    if (sess.isVisitor) {
+      const vCard = sess.card_uid || "162D9A69";
+      if (db) {
+        await db.ref(`occupancy/${vCard}`).remove();
+      } else {
+        await fetch(`${FB_URL}/occupancy/${vCard}.json`, { method: "DELETE" });
+      }
+      if (occupancyState) delete occupancyState[vCard];
+      renderCardsTable();
+    }
+
+    const idSet = new Set(sess.rawLogIds);
+    logs = logs.filter(l => !idSet.has(l.id));
+    renderEntries();
+    renderCardsTable();
+    showToast(`Library record for ${sess.name} deleted successfully.`);
+  } catch(e) {
+    alert("Error deleting record: " + e.message);
+  }
+};
+
+// Delete all today's entries
+$("btnDeleteToday").onclick = async () => {
+  const todayStr = getTodayDateStr();
+  const todaySessions = Array.from(currentSessionMap.values()).filter(s => s.date === todayStr);
+  if (!todaySessions.length) return alert("No entries found for today to delete.");
+  if (!confirm(`Are you sure you want to delete all ${todaySessions.length} library entry records for today?`)) return;
+
+  try {
+    for (const sess of todaySessions) {
+      for (const logId of sess.rawLogIds) {
+        if (db) {
+          await db.ref("attendance_logs/" + logId).remove();
+        } else {
+          await fetch(`${FB_URL}/attendance_logs/${logId}.json`, { method: "DELETE" });
+        }
+      }
+    }
+    for (const vCard of ["162D9A69", "CEBD7406"]) {
+      if (db) {
+        await db.ref(`occupancy/${vCard}`).update({ status: "OUTSIDE", last_action: "EXIT" });
+      } else {
+        await fetch(`${FB_URL}/occupancy/${vCard}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "OUTSIDE", last_action: "EXIT" })
+        });
+      }
+    }
+
+    logs = logs.filter(l => (l.date || "").split(" ")[0] !== todayStr && !(l.time || "").startsWith(todayStr));
+    renderEntries();
+    showToast("All today entry records deleted successfully.");
+  } catch(e) {
+    alert("Error deleting records: " + e.message);
+  }
+};
+
+// ============================================================================
+// 5. RENDER RFID CARDS DATABASE
+// ============================================================================
+function renderCardsTable() {
+  const rows = [];
+
+  // Faculty and Staff Cards
+  rows.push(`
+    <tr style="background:#F1F5F9;border-top:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0">
+      <td colspan="8" style="font-weight:700;letter-spacing:0.5px;font-size:11px;text-transform:uppercase;padding:10px 14px;color:#0F172A">
+        Faculty and Staff RFID Cards - 3 Active Cards
+      </td>
+    </tr>
+  `);
+  for (let uid in STAFF_MEMBERS) {
+    const sm = STAFF_MEMBERS[uid];
+    rows.push(`
+      <tr style="background:#FFFFFF">
+        <td>&#128100;</td>
+        <td><code style="background:#F8FAFC;padding:3px 8px;border-radius:4px;font-weight:700;border:1px solid #E2E8F0">${uid}</code></td>
+        <td><b>${esc(sm.name)}</b> <span style="font-size:11.5px;color:#64748B">${esc(sm.designation)}</span></td>
+        <td><code>${esc(sm.staff_id)}</code></td>
+        <td><span class="badge Staff">${esc(sm.class_name)}</span></td>
+        <td>${esc(sm.phone_number)}</td>
+        <td><span class="badge Active">ACTIVE STAFF</span></td>
+        <td><span style="color:#64748B;font-size:11.5px">Permanent Staff</span></td>
+      </tr>
+    `);
+  }
+
+  // Student Cards
+  rows.push(`
+    <tr style="background:#F1F5F9;border-top:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0">
+      <td colspan="8" style="font-weight:700;letter-spacing:0.5px;font-size:11px;text-transform:uppercase;padding:10px 14px;color:#0F172A">
+        Student RFID Cards - 10 Active Cards
+      </td>
+    </tr>
+  `);
+  let index = 1;
+  for (let uid in STUDENTS) {
+    const s = STUDENTS[uid];
+    rows.push(`
+      <tr style="background:#FFFFFF">
+        <td>${index++}</td>
+        <td><code style="background:#F8FAFC;padding:3px 8px;border-radius:4px;font-weight:700;border:1px solid #E2E8F0">${uid}</code></td>
+        <td><b>${esc(s.name)}</b></td>
+        <td><code>${esc(s.roll_number)}</code></td>
+        <td><span class="badge Student">${esc(s.class_name)}</span></td>
+        <td>${esc(s.phone_number)}</td>
+        <td><span class="badge Active">ACTIVE STUDENT</span></td>
+        <td><span style="color:#64748B;font-size:11.5px">Permanent Student</span></td>
+      </tr>
+    `);
+  }
+
+  // Visitor Pass Cards (2 Active Cards)
+  rows.push(`
+    <tr style="background:#F1F5F9;border-top:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0">
+      <td colspan="8" style="font-weight:700;letter-spacing:0.5px;font-size:11px;text-transform:uppercase;padding:10px 14px;color:#0F172A">
+        Visitor and Guest Pass - 2 Active Cards
+      </td>
+    </tr>
+  `);
+
+  const visitorCards = [
+    { uid: "162D9A69", label: "General Pass - Guest Visitor 1" },
+    { uid: "CEBD7406", label: "General Pass - Guest Visitor 2" }
+  ];
+
+  visitorCards.forEach(c => {
+    const vis = resolveVisitorDetails(c.uid, "", "");
+    const occ = (occupancyState && occupancyState[c.uid]) || {};
+    const hasVisitor = (vis.name && vis.name !== "General Visitor");
+    const isInside = (occ.status === "INSIDE");
+
+    let statusBadge = `<span class="badge Active">READY / UNASSIGNED</span>`;
+    if (isInside) {
+      statusBadge = `<span class="badge" style="background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0">INSIDE LIBRARY</span>`;
+    } else if (hasVisitor || occ.status === "ALLOCATED") {
+      statusBadge = `<span class="badge Visitor">ALLOCATED</span>`;
+    }
+
+    let nameHtml = `<b>${c.label}</b>`;
+    if (hasVisitor) {
+      nameHtml += `<div style="color:#1E3A8A;font-weight:700;font-size:12px;margin-top:2px">Assigned to: ${esc(vis.name)}</div>`;
+    } else {
+      nameHtml += `<div style="color:#64748B;font-size:11.5px;font-style:italic;margin-top:2px">Available for allocation</div>`;
+    }
+
+    let deptHtml = `<span class="badge Visitor">${esc(hasVisitor ? (vis.occupation || "VISITOR") : "GENERAL PASS")}</span>`;
+    let phoneHtml = esc((occ.phone_number || (hasVisitor ? (visitorsList.find(v => v.card_uid === c.uid) || {}).phone_number : "")) || "All-Time Access");
+
+    let actionBtns = "";
+    if (hasVisitor || occ.status === "ALLOCATED" || isInside) {
+      actionBtns = `
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn-action" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;padding:4px 8px;font-size:11.5px;font-weight:600;border-radius:4px;cursor:pointer" onclick="clearCardDetails('${c.uid}')">&#128465; Clear Details</button>
+          <button class="btn-action" style="padding:4px 8px;font-size:11.5px;font-weight:600" onclick="openVisitorModalForCard('${c.uid}')">Reassign</button>
+        </div>
+      `;
+    } else {
+      actionBtns = `
+        <button class="btn-primary" style="padding:4px 10px;font-size:11.5px;font-weight:600" onclick="openVisitorModalForCard('${c.uid}')">+ Assign Details</button>
+      `;
+    }
+
+    rows.push(`
+      <tr style="background:#FFFFFF">
+        <td>&#127380;</td>
+        <td><code style="background:#F8FAFC;padding:3px 8px;border-radius:4px;font-weight:700;border:1px solid #E2E8F0">${c.uid}</code></td>
+        <td>${nameHtml}</td>
+        <td><code>VISITOR</code></td>
+        <td>${deptHtml}</td>
+        <td>${phoneHtml}</td>
+        <td>${statusBadge}</td>
+        <td>${actionBtns}</td>
+      </tr>
+    `);
+  });
+
+  $("cardsTable").innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>RFID Card UID</th>
+          <th>Name</th>
+          <th>ID or Roll Number</th>
+          <th>Department</th>
+          <th>Phone Number</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>${rows.join("")}</tbody>
+    </table>
+  `;
+}
+
+// ============================================================================
+// 6. TIMETABLE: FORMAL HEADER DECORATION & 2 LIBRARY PERIODS PER DAY
+// ============================================================================
+function renderTimetable() {
+  const cls = $("ttClassSelect").value;
+  const clsSchedule = (allTimetables && allTimetables[cls]) ? allTimetables[cls] : {};
+
+  let html = `
+    <table>
+      <thead>
+        <tr class="tt-formal-head">
+          <th>DAY</th>
+          ${PERIOD_SLOTS.map(slot => `<th>${slot}</th>`).join("")}
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  DAYS.forEach(day => {
+    const daySchedule = clsSchedule[day] || {};
+    const isDayHoliday = Object.values(daySchedule).some(v => String(v).toLowerCase() === "holiday");
+    html += `<tr><td><b>${day}</b>${isDayHoliday ? ' <span style="background:#FEF3C7;color:#92400E;padding:2px 6px;border-radius:4px;font-size:10.5px;font-weight:700">HOLIDAY</span>' : ''}</td>`;
+    PERIOD_SLOTS.forEach(slot => {
+      const type = (daySchedule[slot] || "class").toLowerCase();
+      if (type === "library") {
+        html += `<td style="text-align:center"><span class="tt-lib">📚 LIBRARY</span></td>`;
+      } else if (type === "holiday") {
+        html += `<td style="text-align:center"><span style="background:#FEF3C7;color:#92400E;font-weight:700;padding:5px 8px;border-radius:6px;display:inline-block;font-size:11.5px">🏖️ HOLIDAY</span></td>`;
+      } else {
+        html += `<td style="text-align:center"><span class="tt-cls">Class</span></td>`;
+      }
+    });
+    html += `</tr>`;
+  });
+
+  html += `</tbody></table>`;
+  $("timetableGrid").innerHTML = html;
+}
+$("ttClassSelect").onchange = renderTimetable;
+
+// ============================================================================
+// GENERAL VISITOR REGISTRATION & RECORDING
+// ============================================================================
+function renderVisitorsTable() {
+  let base = [...visitorsList].sort((a, b) => (b.time || "").localeCompare(a.time || ""));
+
+  const selDate = $("visitorDateFilter").value;
+  if (selDate) {
+    base = base.filter(v => (v.date === selDate) || (v.time && v.time.startsWith(selDate)));
+  }
+
+  const q = ($("visitorSearch").value || "").trim().toUpperCase();
+  if (q) {
+    base = base.filter(v => 
+      (v.name || "").toUpperCase().includes(q) ||
+      (v.occupation || "").toUpperCase().includes(q) ||
+      (v.phone_number || "").includes(q) ||
+      (v.address || "").toUpperCase().includes(q) ||
+      (v.purpose || "").toUpperCase().includes(q)
+    );
+  }
+
+  if (!base.length) {
+    $("visitorsTable").innerHTML = '<div class="empty">No visitor records found. Click "+ Register New Visitor" to add a visitor entry.</div>';
+    return;
+  }
+
+  $("visitorsTable").innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Date and Time</th>
+          <th>Visitor Name</th>
+          <th>Assigned RFID Card</th>
+          <th>Occupation</th>
+          <th>Phone Number</th>
+          <th>Address</th>
+          <th>Purpose of Visit</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${base.map((v, idx) => `
+          <tr>
+            <td><b>${idx + 1}</b></td>
+            <td><span style="font-weight:600;color:var(--navy)">${esc(v.time || v.date || '-')}</span></td>
+            <td><b>${esc(v.name)}</b></td>
+            <td><code style="background:var(--bg);padding:3px 8px;border-radius:4px;font-weight:700">${esc(v.card_uid || '-')}</code></td>
+            <td><span class="badge Visitor">${esc(v.occupation || '-')}</span></td>
+            <td><code>${esc(v.phone_number || '-')}</code></td>
+            <td style="max-width:240px;color:var(--dim);font-size:12.5px">${esc(v.address || '-')}</td>
+            <td style="font-size:13px">${esc(v.purpose || '-')}</td>
+            <td>
+              <button class="btn-action" style="background:#FDE8E8;color:#D93636;border:1px solid #F8B4B4;padding:4px 10px;font-size:11.5px;font-weight:700;border-radius:4px;cursor:pointer" onclick="deleteVisitorRecord('${esc(v.id)}', '${esc(v.card_uid || '')}')">&#128465; Delete</button>
+            </td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+// Delete visitor from registry and free RFID card details
+window.deleteVisitorRecord = async function(visId, cardUid) {
+  if (!confirm("Are you sure you want to delete this visitor record and free the assigned RFID card?")) return;
+  try {
+    if (db) {
+      if (visId) await db.ref(`visitors/${visId}`).remove();
+      if (cardUid) {
+        await db.ref(`visitor_assignments/${cardUid}`).remove();
+        await db.ref(`occupancy/${cardUid}`).remove();
+      }
+    } else {
+      if (visId) await fetch(`${FB_URL}/visitors/${visId}.json`, { method: "DELETE" });
+      if (cardUid) {
+        await fetch(`${FB_URL}/visitor_assignments/${cardUid}.json`, { method: "DELETE" });
+        await fetch(`${FB_URL}/occupancy/${cardUid}.json`, { method: "DELETE" });
+      }
+    }
+    visitorsList = visitorsList.filter(v => v.id !== visId);
+    if (cardUid && occupancyState) delete occupancyState[cardUid];
+    renderVisitorsTable();
+    renderCardsTable();
+    showToast("Visitor record deleted and RFID card freed.");
+  } catch(e) {
+    alert("Error deleting visitor record: " + e.message);
+  }
+};
+
+// Clear visitor assignment and reset RFID card
+window.clearCardDetails = async function(cardUid) {
+  if (!confirm(`Are you sure you want to clear assigned visitor details from card ${cardUid}?`)) return;
+  try {
+    if (db) {
+      await db.ref(`visitor_assignments/${cardUid}`).remove();
+      await db.ref(`occupancy/${cardUid}`).remove();
+    } else {
+      await fetch(`${FB_URL}/visitor_assignments/${cardUid}.json`, { method: "DELETE" });
+      await fetch(`${FB_URL}/occupancy/${cardUid}.json`, { method: "DELETE" });
+    }
+    if (occupancyState) delete occupancyState[cardUid];
+
+    showToast(`RFID Card ${cardUid} details cleared. Ready as General Visitor card.`);
+    renderCardsTable();
+    renderVisitorsTable();
+  } catch(e) {
+    alert("Error clearing card details: " + e.message);
+  }
+};
+
+$("btnRegisterVisitor").onclick = openVisitorModal;
+$("btnNewVisitorFromRegistry").onclick = openVisitorModal;
+$("closeVisitorModal").onclick = () => {
+  $("visitorModal").hidden = true;
+};
+
+let isSavingVisitor = false;
+$("btnSaveVisitor").onclick = async () => {
+  if (isSavingVisitor) return;
+
+  const name = ($("visName").value || "").trim().toUpperCase();
+  const occupation = ($("visOccupation").value || "").trim().toUpperCase();
+  const phone = ($("visPhone").value || "").trim();
+  const address = ($("visAddress").value || "").trim().toUpperCase();
+  const purpose = ($("visPurpose").value || "").trim().toUpperCase() || "LIBRARY VISIT";
+  const cardUid = ($("visCardUid").value || "162D9A69").trim().toUpperCase();
+
+  if (!name) return alert("Please enter the visitor name.");
+  if (!occupation) return alert("Please enter the visitor occupation.");
+  if (!phone) return alert("Please enter the visitor phone number.");
+  if (phone.length < 10) return alert("Please enter a valid 10 digit phone number.");
+  if (!address) return alert("Please enter the visitor address.");
+
+  const btn = $("btnSaveVisitor");
+  isSavingVisitor = true;
+  btn.disabled = true;
+  btn.textContent = "ASSIGNING VISITOR DETAILS...";
+
+  const now = new Date();
+  const logDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const hours = String(now.getHours()).padStart(2, '0');
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  const seconds = String(now.getSeconds()).padStart(2, '0');
+  const timeOnly = `${hours}:${minutes}:${seconds}`;
+  const logTime = `${logDate} ${timeOnly}`;
+
+  const assignmentData = {
+    card_uid: cardUid,
+    name: name,
+    occupation: occupation,
+    phone_number: phone,
+    address: address,
+    purpose: purpose,
+    date: logDate,
+    status: "ASSIGNED"
+  };
+
+  const visitorRecord = {
+    name: name,
+    occupation: occupation,
+    phone_number: phone,
+    address: address,
+    purpose: purpose,
+    date: logDate,
+    time: logTime,
+    card_uid: cardUid,
+    registered_by: (session && session.name) ? session.name : "Central Library Administration"
+  };
+
+  const occupancyAllocation = {
+    status: "ALLOCATED",
+    last_action: "ALLOCATED",
+    card_uid: cardUid,
+    name: name,
+    visitor_name: name,
+    roll_number: "VISITOR",
+    class_name: occupation || "Visitor",
+    user_type: "Visitor",
+    occupation: occupation,
+    phone_number: phone,
+    address: address,
+    purpose: purpose,
+    allocated_date: logDate
+  };
+
+  try {
+    if (db) {
+      await db.ref(`visitor_assignments/${cardUid}`).set(assignmentData);
+      await db.ref(`occupancy/${cardUid}`).set(occupancyAllocation);
+      const vRef = await db.ref("visitors").push(visitorRecord);
+      visitorRecord.id = vRef.key;
+    } else {
+      await fetch(`${FB_URL}/visitor_assignments/${cardUid}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(assignmentData)
+      });
+      await fetch(`${FB_URL}/occupancy/${cardUid}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(occupancyAllocation)
+      });
+      const vRes = await fetch(FB_URL + "/visitors.json", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(visitorRecord)
+      });
+      const vData = await vRes.json();
+      if (vData && vData.name) visitorRecord.id = vData.name;
+    }
+
+    occupancyState[cardUid] = occupancyAllocation;
+
+    visitorsList.unshift(visitorRecord);
+    renderVisitorsTable();
+    renderCardsTable();
+
+    $("visitorModal").hidden = true;
+    showToast(`Visitor details assigned to RFID Card ${cardUid}. Entry will be recorded once the card is scanned at the gate.`);
+  } catch(e) {
+    alert("Error assigning visitor details: " + e.message);
+  } finally {
+    isSavingVisitor = false;
+    btn.disabled = false;
+    btn.textContent = "ASSIGN DETAILS TO RFID CARD";
+  }
+};
+
+$("visitorSearch").oninput = renderVisitorsTable;
+$("visitorDateFilter").onchange = renderVisitorsTable;
+$("btnClearVisitorDate").onclick = () => {
+  $("visitorDateFilter").value = "";
+  renderVisitorsTable();
+};
+$("rfVisitors").onclick = () => {
+  if (db) {
+    db.ref("visitors").once("value", s => {
+      const d = s.val();
+      visitorsList = d ? Object.keys(d).map(k=>({id:k,...d[k]})) : [];
+      visitorsList.sort((a,b) => (b.time || "").localeCompare(a.time || ""));
+      renderVisitorsTable();
+    });
+  } else {
+    fetchLogsREST();
+  }
+};
+
+$("btnVisitorCsv").onclick = () => {
+  if (!visitorsList.length) return alert("No visitor records to export.");
+  let csv = "S.No,Date,Time,Name,Occupation,Phone Number,Address,Purpose,Registered By\n";
+  visitorsList.forEach((v, idx) => {
+    let vDate = v.date || "";
+    let vTime = v.time || "";
+    if (vTime.includes(" ")) {
+      const parts = vTime.split(" ");
+      if (!vDate) vDate = parts[0];
+      vTime = parts.slice(1).join(" ");
+    }
+    csv += `"${idx + 1}","${vDate}","${vTime}","${v.name || ''}","${v.occupation || ''}","${v.phone_number || ''}","${v.address || ''}","${v.purpose || ''}","${v.registered_by || ''}"\n`;
+  });
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `ILAMS_General_Visitors_${new Date().toISOString().split("T")[0]}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+};
+
+// ============================================================================
+// 7. NAVIGATION & CONTROLS
+// ============================================================================
+$("navTabs").addEventListener("click", e => {
+  const b = e.target.closest(".nav-tab");
+  if (!b) return;
+  [...$("navTabs").children].forEach(x => x.classList.toggle("active", x === b));
+  
+  const v = b.dataset.view;
+  $("viewEntries").hidden = (v !== "entries");
+  $("viewVisitors").hidden = (v !== "visitors");
+  $("viewCards").hidden = (v !== "cards");
+  $("viewTimetable").hidden = (v !== "timetable");
+
+  if (v === "entries") renderEntries();
+  if (v === "visitors") renderVisitorsTable();
+  if (v === "cards") renderCardsTable();
+  if (v === "timetable") renderTimetable();
+});
+
+$("q").oninput = renderEntries;
+$("classFilter").onchange = renderEntries;
+$("dateFilter").onchange = renderEntries;
+$("btnClearDate").onclick = () => {
+  $("dateFilter").value = "";
+  renderEntries();
+};
+$("rf").onclick = () => {
+  if (db) {
+    db.ref("attendance_logs").once("value", s => {
+      const d = s.val();
+      logs = d ? Object.keys(d).map(k=>({id:k,...d[k]})) : [];
+      logs.sort((a,b) => (b.time || "").localeCompare(a.time || ""));
+      renderEntries();
+    });
+  } else {
+    fetchLogsREST();
+  }
+};
+
+// Export CSV: S.No, Date, Name, Class, Period, Entry Time, Exit Time (No Status column)
+$("btnCsv").onclick = () => {
+  const enteredLogs = logs.filter(l => {
+    if (l.action === "ABSENT" || (l.attendance === "Absent" && !l.tapped && !l.entry && !l.entry_time)) return false;
+    return (l.entry === true || l.tapped === true || l.action === "ENTRY" || l.action === "EXIT" || (l.entry_time && l.entry_time !== "-") || (l.time && l.attendance !== "Absent"));
+  });
+  if (!enteredLogs.length) return alert("No entry logs to export.");
+
+  // Group so each person appears once in the CSV
+  const sessionMap = new Map();
+  const sortedLogs = [...enteredLogs].sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+
+  sortedLogs.forEach(l => {
+    let logDate = l.date || (l.time ? l.time.split(" ")[0] : "-");
+    let logTime = l.time || "";
+    if (logTime.includes(" ")) logTime = logTime.split(" ")[1];
+
+    const slotKey = (l.slot || "General Entry").trim();
+    const isVisitor = (l.class_name === "Visitor") || (l.roll_number === "VISITOR") || (l.card_uid === "CEBD7406") || (l.card_uid === "162D9A69") || (l.user_type === "Visitor") || (slotKey === "General Visitor Pass");
+    let personKey = "";
+    if (isVisitor) {
+      personKey = `VISITOR_${l.card_uid || l.name || "CARD"}`;
+    } else if (l.roll_number && l.roll_number !== "VISITOR") {
+      personKey = l.roll_number.toUpperCase();
+    } else {
+      personKey = (l.name || "UNKNOWN").toUpperCase();
+    }
+
+    const isStaff = (l.class_name && l.class_name.includes("Staff")) || (l.user_type === "Staff");
+    const groupKey = `${logDate}_${personKey}_${slotKey}`;
+    if (!sessionMap.has(groupKey)) {
+      sessionMap.set(groupKey, {
+        date: logDate,
+        name: l.name,
+        class_name: l.class_name || (isVisitor ? "Visitor" : "-"),
+        slot: slotKey,
+        isVisitor: isVisitor,
+        isStaff: isStaff,
+        entries: [],
+        exits: [],
+        rawTaps: [],
+        time_spent_min: 0
+      });
+    }
+    const sess = sessionMap.get(groupKey);
+    if ((sess.name === "General Visitor" || sess.name === "Visitor" || !sess.name) && l.name && l.name !== "General Visitor" && l.name !== "Visitor") {
+      sess.name = l.name;
+    }
+    if (isStaff) sess.isStaff = true;
+    if (l.time_spent_min != null && l.time_spent_min !== "") {
+      const m = Number(l.time_spent_min) || 0;
+      if (m > sess.time_spent_min) sess.time_spent_min = m;
+    }
+
+    if (Array.isArray(l.entries)) {
+      l.entries.forEach(t => {
+        let cleanT = t.includes(" ") ? t.split(" ")[1] : t;
+        if (cleanT && cleanT !== "-" && !sess.entries.includes(cleanT)) sess.entries.push(cleanT);
+      });
+    } else if (l.entry_time && l.entry_time.includes(",")) {
+      l.entry_time.split(",").forEach(t => {
+        let cleanT = t.trim().includes(" ") ? t.trim().split(" ")[1] : t.trim();
+        if (cleanT && cleanT !== "-" && !sess.entries.includes(cleanT)) sess.entries.push(cleanT);
+      });
+    } else if (l.entry_time) {
+      let ent = l.entry_time;
+      if (ent.includes(" ")) ent = ent.split(" ")[1];
+      if (ent && ent !== "-" && !sess.entries.includes(ent)) sess.entries.push(ent);
+    }
+
+    if (Array.isArray(l.exits)) {
+      l.exits.forEach(t => {
+        let cleanT = t.includes(" ") ? t.split(" ")[1] : t;
+        if (cleanT && cleanT !== "-" && cleanT !== "Inside Library" && !sess.exits.includes(cleanT)) sess.exits.push(cleanT);
+      });
+    } else if (l.exit_time && l.exit_time.includes(",")) {
+      l.exit_time.split(",").forEach(t => {
+        let cleanT = t.trim().includes(" ") ? t.trim().split(" ")[1] : t.trim();
+        if (cleanT && cleanT !== "-" && cleanT !== "Inside Library" && !sess.exits.includes(cleanT)) sess.exits.push(cleanT);
+      });
+    } else if (l.exit_time) {
+      let ext = l.exit_time;
+      if (ext.includes(" ")) ext = ext.split(" ")[1];
+      if (ext && ext !== "-" && ext !== "Inside Library" && !sess.exits.includes(ext)) sess.exits.push(ext);
+    }
+
+    if (logTime && logTime !== "-" && l.action !== "ABSENT") {
+      if (!sess.rawTaps.includes(logTime)) sess.rawTaps.push(logTime);
+    }
+  });
+
+  var csvRows = Array.from(sessionMap.values()).sort((a, b) => {
+    const keyA = getSessionSortKey(a);
+    const keyB = getSessionSortKey(b);
+    const cmp = keyB.localeCompare(keyA);
+    if (cmp !== 0) return cmp;
+    return (a.name || "").localeCompare(b.name || "");
+  });
+  csvRows.forEach(sess => {
+    sess.rawTaps.sort();
+    if (sess.entries.length === 0 && sess.rawTaps.length > 0) {
+      sess.rawTaps.forEach((t, idx) => {
+        if (idx % 2 === 0) {
+          if (!sess.entries.includes(t)) sess.entries.push(t);
+        } else {
+          if (!sess.exits.includes(t)) sess.exits.push(t);
+        }
+      });
+    } else if (sess.entries.length > 0 && sess.exits.length === 0 && sess.rawTaps.length > 1) {
+      sess.rawTaps.forEach((t, idx) => {
+        if (idx > 0 && !sess.entries.includes(t) && !sess.exits.includes(t)) {
+          sess.exits.push(t);
+        }
+      });
+    }
+  });
+
+  let csv = "S.No,Date,Name,Role,Class,Period,Entry Time,Exit Time,Library Time\n";
+  let idx = 1;
+  var csvRows = Array.from(sessionMap.values()).sort((a, b) => {
+    const keyA = getSessionSortKey(a);
+    const keyB = getSessionSortKey(b);
+    const cmp = keyB.localeCompare(keyA);
+    if (cmp !== 0) return cmp;
+    return (a.name || "").localeCompare(b.name || "");
+  });
+  csvRows.forEach(sess => {
+    if (sess.isVisitor) {
+      const vCard = sess.card_uid || (sess.groupKey && sess.groupKey.includes("CEBD7406") ? "CEBD7406" : (sess.groupKey && sess.groupKey.includes("162D9A69") ? "162D9A69" : ""));
+      const vis = resolveVisitorDetails(vCard, sess.name, sess.class_name);
+      if (vis && vis.name && vis.name !== "General Visitor" && vis.name !== "Visitor") {
+        sess.name = vis.name;
+        sess.class_name = vis.occupation || "Visitor";
+      }
+    }
+    const entryStr = sess.entries.join("; ") || "-";
+    const exitStr = sess.exits.join("; ") || "-";
+    const roleStr = sess.isVisitor ? "Visitor" : (sess.isStaff ? "Staff" : "Student");
+    const isInside = (sess.entries.length > sess.exits.length);
+    const libDur = computeSessionDuration(sess.entries, sess.exits, isInside, sess.time_spent_min);
+    const libTimeStr = libDur.text !== "-" ? libDur.text : "-";
+    csv += `"${idx++}","${sess.date}","${sess.name || ''}","${roleStr}","${sess.class_name || ''}","${sess.slot || ''}","${entryStr}","${exitStr}","${libTimeStr}"\n`;
+  });
+
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `ILAMS_Library_Entries_${new Date().toISOString().split("T")[0]}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+};
+
+// Start
+initFirebase();
+</script>
+</body>
+</html>
